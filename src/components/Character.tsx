@@ -61,8 +61,8 @@ function Face({ mood, level, character }: { mood: Mood; level: number; character
           <circle cx={rx} cy={ey} r="12" />
         </g>
       )}
-      <ellipse cx="124" cy="224" rx="8" ry="5" fill="#FF9FBB" opacity="0.55" />
-      <ellipse cx="196" cy="224" rx="8" ry="5" fill="#FF9FBB" opacity="0.55" />
+      <ellipse cx="122" cy="225" rx="11" ry="7" fill="#FF8FB0" opacity="0.5" filter="url(#cheek)" />
+      <ellipse cx="198" cy="225" rx="11" ry="7" fill="#FF8FB0" opacity="0.5" filter="url(#cheek)" />
 
       {(mood === 'idle' || mood === 'studying') && (
         <g className={mood === 'idle' ? 'anim-blink' : undefined}>
@@ -164,11 +164,32 @@ function Figure({ character, pal: c, level, mood, uid, pid }: FigureProps) {
     <g className={mood === 'idle' ? 'anim-breathe' : undefined}>
       <defs>
         <radialGradient id={`body-${pid}`} cx="36%" cy="28%" r="85%">
-          <stop offset="0%" stopColor={mix(c.fill, '#ffffff', 0.4)} />
-          <stop offset="55%" stopColor={c.fill} />
-          <stop offset="100%" stopColor={mix(c.fill, c.deep, 0.75)} />
+          <stop offset="0%" stopColor={mix(c.fill, '#ffffff', 0.3)} />
+          <stop offset="60%" stopColor={c.fill} />
+          <stop offset="100%" stopColor={mix(c.fill, c.deep, 0.5)} />
         </radialGradient>
+        {/* soft clay look: inner shadow bottom-right, inner light top-left */}
+        <filter id={`clay-${pid}`} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="b" />
+          <feOffset in="b" dx="-5" dy="-8" result="sh" />
+          <feComposite in="SourceAlpha" in2="sh" operator="arithmetic" k2="1" k3="-1" result="shMask" />
+          <feFlood floodColor={mix(c.deep, '#2E2438', 0.15)} floodOpacity="0.55" />
+          <feComposite in2="shMask" operator="in" result="shadow" />
+          <feOffset in="b" dx="5" dy="8" result="hi" />
+          <feComposite in="SourceAlpha" in2="hi" operator="arithmetic" k2="1" k3="-1" result="hiMask" />
+          <feFlood floodColor="#ffffff" floodOpacity="0.6" />
+          <feComposite in2="hiMask" operator="in" result="light" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="shadow" />
+            <feMergeNode in="light" />
+          </feMerge>
+        </filter>
+        <filter id={`blur-${pid}`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" />
+        </filter>
       </defs>
+        <g filter={`url(#clay-${pid})`}>
         {/* tails */}
         {character === 'cat' && (
           <path d="M200 304 Q246 304 240 262" stroke={bodyFill} strokeWidth="14" strokeLinecap="round" fill="none" />
@@ -191,6 +212,7 @@ function Figure({ character, pal: c, level, mood, uid, pid }: FigureProps) {
             <ellipse cx="204" cy="290" rx="11" ry="9" fill={bodyFill} transform="rotate(-25 204 290)" />
           </>
         )}
+        </g>
         {character === 'frog' && <ellipse cx="160" cy="298" rx="30" ry="20" fill="#fff" opacity="0.4" />}
         {character === 'penguin' || character === 'duck' ? (
           <>
@@ -206,6 +228,7 @@ function Figure({ character, pal: c, level, mood, uid, pid }: FigureProps) {
 
         {/* head group: scales up with level, anchored at the neck */}
         <g style={{ transform: `scale(${hs})`, transformOrigin: '160px 262px', transition: 'transform 1.2s ease-out' }}>
+          <g filter={`url(#clay-${pid})`}>
           {/* ears and other parts behind the head */}
           {character === 'cat' && (
             <g>
@@ -248,7 +271,8 @@ function Figure({ character, pal: c, level, mood, uid, pid }: FigureProps) {
           ) : (
             <ellipse cx="160" cy="206" rx={character === 'bear' ? 60 : 62} ry="57" fill={bodyFill} />
           )}
-          <ellipse cx="132" cy="176" rx="16" ry="8" fill="#fff" opacity="0.35" transform="rotate(-30 132 176)" />
+          </g>
+          <ellipse cx="132" cy="178" rx="20" ry="10" fill="#fff" opacity="0.5" transform="rotate(-30 132 178)" filter={`url(#blur-${pid})`} />
 
           {character === 'penguin' && (
             <path d="M160 206 C128 190 104 206 108 232 C112 256 140 262 160 262 C180 262 208 256 212 232 C216 206 192 190 160 206Z" fill="#fff" opacity="0.92" />
@@ -332,7 +356,8 @@ export default function Character({ character, color, level, mood = 'idle', grow
         </clipPath>
       </defs>
 
-      <ellipse cx="160" cy="329" rx="70" ry="8" fill="#2E2438" opacity="0.1" />
+      <filter id="cheek" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" /></filter>
+      <ellipse cx="160" cy="329" rx="70" ry="8" fill="#2E2438" opacity="0.12" />
       {partial && <Figure character={character} pal={GRAY} level={lv} mood={mood} uid={uid} pid={`${uid}g`} />}
       <g clipPath={partial ? `url(#${clipId})` : undefined}>
         <Figure character={character} pal={c} level={lv} mood={mood} uid={uid} pid={`${uid}c`} />
