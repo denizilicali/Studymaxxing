@@ -21,7 +21,7 @@ export default function ResultModal({ result, onClose }: { result: FinishResult;
           <p className="text-4xl font-extrabold text-accent-dark">{formatShort(result.durationMs)}</p>
         )}
         {result.recorded && <p className="text-sm text-ink/70">studied this session</p>}
-        <p className="rounded-3xl bg-white p-4 text-base font-bold shadow-soft">{growth}</p>
+        <p className="card p-4 text-base font-bold">{growth}</p>
         {leveled && result.recorded && (
           <p className="text-sm font-bold text-accent-dark">Level up! Your character’s brain just got bigger.</p>
         )}
@@ -30,7 +30,7 @@ export default function ResultModal({ result, onClose }: { result: FinishResult;
         type="button"
         data-autofocus
         onClick={onClose}
-        className="mt-6 h-14 w-full rounded-full bg-accent text-lg font-extrabold text-white shadow-soft"
+        className="mt-6 btn-primary h-14 w-full text-lg"
       >
         Continue
       </button>

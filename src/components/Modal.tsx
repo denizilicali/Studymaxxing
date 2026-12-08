@@ -50,7 +50,7 @@ export default function Modal({ title, onClose, children }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/30 sm:items-center sm:p-4"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/35 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -59,7 +59,7 @@ export default function Modal({ title, onClose, children }: Props) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-cream p-6 shadow-soft outline-none sm:rounded-[2rem]"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-cream p-6 shadow-lift outline-none ring-1 ring-white/70 sm:rounded-[2rem]"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 id={titleId} className="text-xl font-extrabold">{title}</h2>
@@ -67,7 +67,7 @@ export default function Modal({ title, onClose, children }: Props) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl leading-none shadow-soft"
+            className="flex btn-soft h-11 w-11 text-2xl leading-none"
           >
             <span aria-hidden="true">×</span>
           </button>

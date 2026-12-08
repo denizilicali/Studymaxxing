@@ -2,7 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-body { @apply bg-cream text-ink font-sans antialiased; min-height: 100dvh; }
+body {
+  @apply text-ink font-sans antialiased;
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 28rem at 50% -8%, #ffffff 0%, rgba(255,255,255,0) 70%),
+    radial-gradient(28rem 24rem at 100% 0%, rgba(211,194,242,0.35), rgba(211,194,242,0) 70%),
+    radial-gradient(28rem 24rem at 0% 60%, rgba(255,210,184,0.28), rgba(255,210,184,0) 70%),
+    #FBF6EE;
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card {
+    @apply rounded-[1.75rem] border border-white/80 bg-white/75 shadow-soft backdrop-blur-md;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-full font-extrabold tracking-tight transition duration-200 active:scale-[0.98];
+  }
+  .btn-primary {
+    @apply btn text-white shadow-cta hover:brightness-110;
+    background: linear-gradient(180deg, #5B4CB0 0%, #3A2E7A 100%);
+  }
+  .btn-ghost {
+    @apply btn border border-accent/25 bg-white/80 text-accent-dark shadow-soft hover:bg-white;
+  }
+  .btn-soft {
+    @apply btn border border-white/80 bg-white/70 text-accent-dark shadow-soft backdrop-blur hover:bg-white;
+  }
+  .eyebrow {
+    @apply text-[11px] font-extrabold uppercase tracking-[0.18em] text-ink/60;
+  }
+  .bar-fill {
+    background: linear-gradient(90deg, #7A6CD0, #4B3D96);
+  }
+}
 button { @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/50; }
 
 @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.025) } }

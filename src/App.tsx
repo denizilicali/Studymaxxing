@@ -7,15 +7,12 @@ import { useStudy } from './lib/useStudy'
 import type { FinishResult } from './lib/useStudy'
 import Onboarding from './components/Onboarding'
 import { dayKey, formatGoal, formatHMS, formatShort, splitByDay } from './lib/time'
-import { CHARACTERS } from './lib/types'
+import { CHARACTERS, COLORS } from './lib/types'
 import type { Mood } from './lib/types'
 
-const primaryBtn =
-  'h-16 min-w-[9rem] flex-1 rounded-full bg-accent px-6 text-lg font-extrabold text-white shadow-soft transition active:scale-[0.98] hover:bg-accent-dark'
-const secondaryBtn =
-  'h-14 flex-1 rounded-full bg-white px-5 text-base font-extrabold text-accent-dark shadow-soft transition active:scale-[0.98] hover:bg-accent-soft'
-const ghostBtn =
-  'h-16 min-w-[9rem] flex-1 rounded-full border-2 border-accent bg-white px-6 text-lg font-extrabold text-accent-dark shadow-soft transition active:scale-[0.98] hover:bg-accent-soft'
+const primaryBtn = 'btn-primary h-16 min-w-[9rem] flex-1 px-6 text-lg'
+const secondaryBtn = 'btn-soft h-14 flex-1 px-5 text-base'
+const ghostBtn = 'btn-ghost h-16 min-w-[9rem] flex-1 px-6 text-lg'
 
 export default function App() {
   const s = useStudy()
@@ -50,6 +47,7 @@ export default function App() {
     : []
   // Today's total includes the session in progress so the character fills as you study.
   const today = (s.byDay[todayKey] ?? 0) + (splitByDay(liveSegments)[todayKey] ?? 0)
+  const stageColor = (COLORS.find((c) => c.id === s.prefs.color) ?? COLORS[0]).fill
   const goalMs = s.prefs.goalMin * 60_000
   const goalFill = Math.min(1, today / goalMs)
   const goalMet = today >= goalMs
@@ -63,9 +61,21 @@ export default function App() {
 
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center px-5 pb-8 pt-6">
-      <h1 className="text-sm font-extrabold uppercase tracking-[0.2em] text-accent-dark">Studymaxxing</h1>
+      <header className="flex w-full items-center justify-between">
+        <h1 className="eyebrow !text-accent-dark">Studymaxxing</h1>
+        <span className="card px-3 py-1 text-xs font-extrabold text-accent-dark">Level {growth.level}</span>
+      </header>
 
       <div className="mt-2 flex w-full flex-1 flex-col items-center justify-center">
+        <div className="relative flex w-full max-w-[22rem] items-center justify-center">
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 top-[54%] aspect-square w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              background: `radial-gradient(circle at 50% 45%, ${stageColor}99 0%, ${stageColor}40 48%, transparent 72%)`,
+            }}
+          />
+          <div aria-hidden="true" className="absolute left-1/2 top-[54%] aspect-square w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70" />
         <Character
           character={character}
           fill={goalFill}
@@ -74,17 +84,19 @@ export default function App() {
           mood={mood}
           growKey={growKey}
           title={`Your ${character}, ${Math.round(goalFill * 100)}% of today's goal, growth level ${growth.level}`}
-          className="h-[min(46dvh,22rem)] w-full max-w-[22rem]"
+          className="relative h-[min(44dvh,21rem)] w-full"
         />
 
+        </div>
+
         <p
-          className="mt-2 text-5xl font-extrabold tabular-nums tracking-tight"
+          className="mt-3 text-[3.5rem] font-extrabold leading-none tabular-nums tracking-tight text-ink"
           role="timer"
           aria-label={`Study timer ${formatHMS(s.elapsedMs)}`}
         >
           {formatHMS(s.elapsedMs)}
         </p>
-        <p className="mt-1 h-5 text-sm font-bold text-ink/70" aria-live="polite">
+        <p className="eyebrow mt-3 h-4" aria-live="polite">
           {status === 'idle' ? 'Ready when you are' : status === 'running' ? 'Studying…' : 'Paused'}
         </p>
 
@@ -112,20 +124,20 @@ export default function App() {
         </p>
       </div>
 
-      <section aria-label="Progress" className="mt-4 w-full rounded-3xl bg-white p-4 shadow-soft">
+      <section aria-label="Progress" className="card mt-4 w-full p-5">
         <div className="flex items-baseline justify-between text-sm">
           <span>Today <strong className="ml-1 text-base font-extrabold">{formatShort(today)}</strong> <span className="text-ink/70">of {formatGoal(s.prefs.goalMin)}</span></span>
           <span className="font-extrabold">{goalMet ? '\u2713 Goal reached' : `${Math.round(goalFill * 100)}%`}</span>
         </div>
         <div
-          className="mt-2 h-3 overflow-hidden rounded-full bg-accent-soft"
+          className="mt-3 h-3 overflow-hidden rounded-full bg-accent-soft"
           role="progressbar"
           aria-label="Today's goal"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(goalFill * 100)}
         >
-          <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${goalFill * 100}%` }} />
+          <div className="bar-fill h-full rounded-full transition-[width] duration-700" style={{ width: `${goalFill * 100}%` }} />
         </div>
         <div className="mt-4 flex items-baseline justify-between text-sm">
           <span className="font-extrabold">Level {growth.level}</span>
@@ -141,7 +153,7 @@ export default function App() {
           aria-valuemax={100}
           aria-valuenow={pct}
         >
-          <div className="h-full rounded-full bg-accent/60 transition-[width] duration-700" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-accent/50 transition-[width] duration-700" style={{ width: `${pct}%` }} />
         </div>
       </section>
 

@@ -10,7 +10,7 @@ interface Props {
   onDone: () => void
 }
 
-const cta = 'h-16 w-full rounded-full bg-accent text-lg font-extrabold uppercase tracking-wide text-white shadow-soft hover:bg-accent-dark'
+const cta = 'btn-primary h-16 w-full text-base uppercase tracking-[0.12em]'
 
 export default function Onboarding({ prefs, level, onChange, onDone }: Props) {
   const [step, setStep] = useState(0)
@@ -36,7 +36,7 @@ export default function Onboarding({ prefs, level, onChange, onDone }: Props) {
           <Character character={prefs.character} color={prefs.color} level={level} fill={0.45} className="mx-auto my-4 h-52 w-52" title="Your buddy filling with color" />
           <GoalPicker prefs={prefs} onChange={onChange} />
           <div className="mt-auto flex gap-3 pt-6">
-            <button type="button" onClick={() => setStep(0)} className="h-16 rounded-full bg-white px-6 text-base font-extrabold text-accent-dark shadow-soft">Back</button>
+            <button type="button" onClick={() => setStep(0)} className="btn-soft h-16 px-6 text-base">Back</button>
             <button type="button" className={cta} onClick={onDone}>Get started</button>
           </div>
         </section>
