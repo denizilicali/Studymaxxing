@@ -28,6 +28,18 @@ The site is static (`dist/`) and uses relative paths, so it works from any sub-p
 
 **Anywhere else:** run `npm run build` and upload the `dist/` folder (Netlify, Vercel, Cloudflare Pages, any static host).
 
+## Android (Google Play)
+
+The app is wrapped with [Capacitor](https://capacitorjs.com). Requirements: Android Studio (includes the Android SDK and a JDK).
+
+```bash
+npm run android:open     # builds the web app, syncs it into android/, opens Android Studio
+```
+
+In Android Studio: *Build → Generate Signed App Bundle / APK → Android App Bundle*, create (and safely back up) an upload keystore, and upload the `.aab` in Google Play Console. Bump `versionCode` and `versionName` in `android/app/build.gradle` for every release. After changing `assets/*.png`, run `npm run assets`.
+
+Store listing text, data-safety answers and a privacy policy (`/privacy.html`) are in `docs/play-store-listing.md`.
+
 ## Notes
 
 - Study time is added to your growth when you press **Finish**. The timer keeps running until you pause or finish.

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Studymaxxing</string>
+    <string name="title_activity_main">Studymaxxing</string>
+    <string name="package_name">io.github.denizilicali.studymaxxing</string>
+    <string name="custom_url_scheme">io.github.denizilicali.studymaxxing</string>
+</resources>
