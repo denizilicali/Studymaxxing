@@ -14,6 +14,8 @@ export interface Session {
 }
 
 export interface ActiveTimer {
+  /** Unique id; becomes the session id when finished (guards against double-recording). */
+  id: string
   status: 'running' | 'paused'
   startedAt: number
   /** Closed active intervals. */

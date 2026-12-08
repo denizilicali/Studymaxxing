@@ -64,10 +64,11 @@ export function sanitizeActive(raw: unknown): ActiveTimer | null {
   const o = raw as Record<string, unknown>
   const segments = cleanSegments(o.segments)
   if (!num(o.startedAt) || !segments) return null
+  const id = typeof o.id === 'string' && o.id ? o.id : `s-${o.startedAt}`
   if (o.status === 'running' && num(o.runStartedAt)) {
-    return { status: 'running', startedAt: o.startedAt, segments, runStartedAt: o.runStartedAt }
+    return { id, status: 'running', startedAt: o.startedAt, segments, runStartedAt: o.runStartedAt }
   }
-  if (o.status === 'paused') return { status: 'paused', startedAt: o.startedAt, segments, runStartedAt: null }
+  if (o.status === 'paused') return { id, status: 'paused', startedAt: o.startedAt, segments, runStartedAt: null }
   return null
 }
 

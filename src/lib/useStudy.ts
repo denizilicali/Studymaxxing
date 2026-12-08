@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ActiveTimer, Prefs, Session } from './types'
 import { loadActive, loadPrefs, loadSessions, saveActive, savePrefs, saveSessions, STORAGE_KEYS } from './storage'
-import { activeElapsed, segmentsDuration, splitByDay } from './time'
+import { activeElapsed, splitByDay } from './time'
+import { finishTimer, pauseTimer, resumeTimer, startTimer } from './timer'
 import { getGrowth } from './growth'
 
 export interface FinishResult {
@@ -19,19 +20,18 @@ function initialState() {
   const sessions = loadSessions()
   let active = loadActive()
   // Crash safety: if the session was already recorded but the active timer wasn't cleared.
-  if (active && sessions.some((s) => s.id === sessionId(active!))) {
+  if (active && sessions.some((s) => s.id === active!.id)) {
     active = null
     saveActive(null)
   }
   return { sessions, active }
 }
 
-const sessionId = (a: ActiveTimer) => `s-${a.startedAt}`
-
 export function useStudy() {
-  const init = useRef(initialState())
-  const [sessions, setSessions] = useState<Session[]>(init.current.sessions)
-  const [active, setActive] = useState<ActiveTimer | null>(init.current.active)
+  const init = useRef<ReturnType<typeof initialState> | null>(null)
+  if (init.current === null) init.current = initialState()
+  const [sessions, setSessions] = useState<Session[]>(init.current!.sessions)
+  const [active, setActive] = useState<ActiveTimer | null>(init.current!.active)
   const [prefs, setPrefsState] = useState<Prefs>(loadPrefs)
   const [now, setNow] = useState(() => Date.now())
 
@@ -50,17 +50,26 @@ export function useStudy() {
     saveActive(next)
   }
 
-  // Tick while running; resync immediately when the tab becomes visible again.
+  // Tick while running. Ticks are aligned to the next whole second of elapsed time so the
+  // display changes steadily; timestamps (not tick counts) are the source of truth.
   const running = active?.status === 'running'
   useEffect(() => {
     setNow(Date.now())
     if (!running) return
-    const id = window.setInterval(() => setNow(Date.now()), 250)
+    let id: number
+    const schedule = () => {
+      const elapsed = activeElapsed(activeRef.current, Date.now())
+      id = window.setTimeout(() => {
+        setNow(Date.now())
+        schedule()
+      }, Math.max(50, 1000 - (elapsed % 1000) + 15))
+    }
+    schedule()
     const sync = () => setNow(Date.now())
     document.addEventListener('visibilitychange', sync)
     window.addEventListener('focus', sync)
     return () => {
-      window.clearInterval(id)
+      window.clearTimeout(id)
       document.removeEventListener('visibilitychange', sync)
       window.removeEventListener('focus', sync)
     }
@@ -84,15 +93,15 @@ export function useStudy() {
   const start = useCallback(() => {
     if (activeRef.current) return
     const t = Date.now()
-    commitActive({ status: 'running', startedAt: t, segments: [], runStartedAt: t })
+    commitActive(startTimer(t))
     setNow(t)
   }, [])
 
   const pause = useCallback(() => {
     const a = activeRef.current
-    if (!a || a.status !== 'running' || a.runStartedAt == null) return
-    const t = Math.max(Date.now(), a.runStartedAt)
-    commitActive({ ...a, status: 'paused', segments: [...a.segments, [a.runStartedAt, t]], runStartedAt: null })
+    if (!a || a.status !== 'running') return
+    const t = Date.now()
+    commitActive(pauseTimer(a, t))
     setNow(t)
   }, [])
 
@@ -100,7 +109,7 @@ export function useStudy() {
     const a = activeRef.current
     if (!a || a.status !== 'paused') return
     const t = Date.now()
-    commitActive({ ...a, status: 'running', runStartedAt: t })
+    commitActive(resumeTimer(a, t))
     setNow(t)
   }, [])
 
@@ -109,30 +118,20 @@ export function useStudy() {
     if (!a || finishing.current) return null
     finishing.current = true
     try {
-      const t = Date.now()
-      const segments =
-        a.status === 'running' && a.runStartedAt != null
-          ? [...a.segments, [a.runStartedAt, Math.max(t, a.runStartedAt)] as [number, number]]
-          : a.segments
-      const durationMs = segmentsDuration(segments)
+      const { session, durationMs } = finishTimer(a, Date.now())
       const before = sessionsRef.current
       const totalBefore = before.reduce((n, s) => n + s.durationMs, 0)
-      const recorded = durationMs >= 1000
       let totalAfter = totalBefore
-      if (recorded) {
-        const id = sessionId(a)
-        if (!before.some((s) => s.id === id)) {
-          const end = segments[segments.length - 1][1]
-          commitSessions([...before, { id, start: a.startedAt, end, durationMs, segments }])
-          totalAfter += durationMs
-        }
+      if (session && !before.some((s) => s.id === session.id)) {
+        commitSessions([...before, session])
+        totalAfter += session.durationMs
       }
       commitActive(null)
       const gb = getGrowth(totalBefore)
       const ga = getGrowth(totalAfter)
       return {
         durationMs,
-        recorded,
+        recorded: session !== null,
         levelBefore: gb.level,
         levelAfter: ga.level,
         fractionBefore: gb.fraction,
