@@ -1,4 +1,4 @@
-export type CharacterId = 'cat' | 'bunny' | 'bear' | 'frog' | 'penguin' | 'duck'
+export type CharacterId = 'cat' | 'dog' | 'alien' | 'robot' | 'penguin' | 'fox'
 export type ColorId = 'lavender' | 'mint' | 'peach' | 'sky' | 'butter' | 'rose'
 
 /** An active-time interval [startMs, endMs]. Pauses are the gaps between segments. */
@@ -40,11 +40,11 @@ export type Mood = 'idle' | 'studying' | 'paused' | 'happy'
 /** Characters are unlocked as the brain grows (unlockLevel = growth level needed). */
 export const CHARACTERS: { id: CharacterId; name: string; unlockLevel: number }[] = [
   { id: 'cat', name: 'Cat', unlockLevel: 1 },
-  { id: 'bunny', name: 'Bunny', unlockLevel: 1 },
-  { id: 'bear', name: 'Bear', unlockLevel: 1 },
-  { id: 'frog', name: 'Frog', unlockLevel: 2 },
+  { id: 'dog', name: 'Dog', unlockLevel: 1 },
+  { id: 'alien', name: 'Alien', unlockLevel: 1 },
+  { id: 'robot', name: 'Robot', unlockLevel: 2 },
   { id: 'penguin', name: 'Penguin', unlockLevel: 3 },
-  { id: 'duck', name: 'Duck', unlockLevel: 4 },
+  { id: 'fox', name: 'Fox', unlockLevel: 4 },
 ]
 
 export const COLORS: { id: ColorId; name: string; fill: string; deep: string }[] = [

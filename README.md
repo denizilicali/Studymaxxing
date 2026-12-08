@@ -3,7 +3,7 @@
 A calm, cute study timer. Pick a study buddy, start the timer, and watch its brain grow as you study.
 
 - Stopwatch with start, pause, resume and finish. It survives refreshes and counts by timestamps, so it stays accurate in a background tab.
-- Six characters (Cat, Bunny, Bear, Frog, Penguin, Duck) that unlock as your brain grows, in six body colors.
+- Six characters (Cat, Dog, Alien, Robot, Penguin, Fox) that unlock as your brain grows, in six body colors.
 - Daily goal: your buddy fills with color as you study toward it.
 - Five growth levels based on total finished study time (1h, 3h, 6h and 10h thresholds).
 - Study summary: totals, the last seven days and recent sessions.

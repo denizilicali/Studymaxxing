@@ -295,10 +295,10 @@ describe('useStudy: daily totals and prefs', () => {
     adv(4_000)
     act(() => { result.current.finish() })
     const before = result.current.totalMs
-    act(() => result.current.setPrefs({ character: 'bear', color: 'rose' }))
+    act(() => result.current.setPrefs({ character: 'alien', color: 'rose' }))
     act(() => result.current.setPrefs({ goalMin: 60 }))
     expect(result.current.totalMs).toBe(before)
-    expect(stored(STORAGE_KEYS.prefs)).toMatchObject({ character: 'bear', color: 'rose', goalMin: 60 })
-    expect(renderHook(() => useStudy()).result.current.prefs).toMatchObject({ character: 'bear', color: 'rose', goalMin: 60 })
+    expect(stored(STORAGE_KEYS.prefs)).toMatchObject({ character: 'alien', color: 'rose', goalMin: 60 })
+    expect(renderHook(() => useStudy()).result.current.prefs).toMatchObject({ character: 'alien', color: 'rose', goalMin: 60 })
   })
 })

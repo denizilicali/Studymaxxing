@@ -121,14 +121,14 @@ describe('App: onboarding, customize, goal', () => {
     prefs()
     render(<App />)
     click('Customize')
-    const frog = screen.getByRole('radio', { name: /Frog/ })
-    expect(frog.getAttribute('aria-disabled')).toBe('true')
-    act(() => { fireEvent.click(frog) })
+    const robot = screen.getByRole('radio', { name: /Robot/ })
+    expect(robot.getAttribute('aria-disabled')).toBe('true')
+    act(() => { fireEvent.click(robot) })
     expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.prefs)!).character).toBe('cat')
-    act(() => { fireEvent.click(screen.getByRole('radio', { name: 'Bunny' })) })
+    act(() => { fireEvent.click(screen.getByRole('radio', { name: 'Dog' })) })
     act(() => { fireEvent.click(screen.getByRole('radio', { name: 'Rose' })) })
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.prefs)!)).toMatchObject({ character: 'bunny', color: 'rose' })
-    expect(screen.getAllByRole('img', { name: /bunny/i }).length).toBeGreaterThan(0)
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.prefs)!)).toMatchObject({ character: 'dog', color: 'rose' })
+    expect(screen.getAllByRole('img', { name: /dog/i }).length).toBeGreaterThan(0)
   })
 
   it('all characters unlock at their level', () => {
@@ -136,7 +136,7 @@ describe('App: onboarding, customize, goal', () => {
     localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify([{ id: 'o', start: 0, end: 4e7, durationMs: 4e7, segments: [[0, 4e7]] }])) // >10h
     render(<App />)
     click('Customize')
-    for (const n of ['Cat', 'Bunny', 'Bear', 'Frog', 'Penguin', 'Duck']) {
+    for (const n of ['Cat', 'Dog', 'Alien', 'Robot', 'Penguin', 'Fox']) {
       expect(screen.getByRole('radio', { name: n }).getAttribute('aria-disabled')).toBe('false')
     }
   })

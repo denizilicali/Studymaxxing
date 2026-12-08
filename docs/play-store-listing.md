@@ -11,7 +11,7 @@ Studymaxxing is a simple, calm study timer with a tiny companion.
 Pick a study buddy, press Start, and focus. Every session you finish makes your buddy's brain a little bigger. There is nothing to manage, no feeds and no pressure: just you, a timer and a friendly little character.
 
 • Simple stopwatch: start, pause, resume and finish. It keeps counting accurately even if you switch apps or close it.
-• Six study buddies: Cat, Bunny, Bear, Frog, Penguin and Duck, in six soft colors. New friends unlock as your brain grows.
+• Six study buddies: Cat, Dog, Alien, Robot, Penguin and Fox, in six soft colors. New friends unlock as your brain grows.
 • Daily goal: your buddy fills with color as you work toward your goal.
 • Five growth stages: every finished session counts, even short ones. Taking breaks or missing a day never takes progress away.
 • Study summary: your total time, the last seven days and recent sessions at a glance.

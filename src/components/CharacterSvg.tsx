@@ -2,6 +2,10 @@ import { useId } from 'react'
 import { COLORS } from '../lib/types'
 import type { CharacterId, ColorId, Mood } from '../lib/types'
 
+/** Flat fallback art only exists for six base drawings; new characters map to the nearest one. */
+type Art = 'cat' | 'bunny' | 'bear' | 'frog' | 'penguin' | 'duck'
+const ART: Record<CharacterId, Art> = { cat: 'cat', dog: 'bunny', alien: 'frog', robot: 'bear', penguin: 'penguin', fox: 'duck' }
+
 export interface Props {
   character: CharacterId
   color: ColorId
@@ -44,7 +48,7 @@ function Sparkle({ x, y, s = 1, delay = 0 }: { x: number; y: number; s?: number;
 
 const ORANGE = '#FFB84D'
 
-function Face({ mood, level, character }: { mood: Mood; level: number; character: CharacterId }) {
+function Face({ mood, level, character }: { mood: Mood; level: number; character: Art }) {
   const frog = character === 'frog'
   const ex = frog ? 52 : 22
   const ey = frog ? 172 : 209
@@ -146,7 +150,7 @@ function Brain({ glowing, uid }: { glowing: boolean; uid: string }) {
 }
 
 interface FigureProps {
-  character: CharacterId
+  character: Art
   pal: { fill: string; deep: string }
   level: number
   mood: Mood
@@ -358,9 +362,9 @@ export default function CharacterSvg({ character, color, level, mood = 'idle', g
 
       <filter id="cheek" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" /></filter>
       <ellipse cx="160" cy="329" rx="70" ry="8" fill="#2E2438" opacity="0.12" />
-      {partial && <Figure character={character} pal={GRAY} level={lv} mood={mood} uid={uid} pid={`${uid}g`} />}
+      {partial && <Figure character={ART[character]} pal={GRAY} level={lv} mood={mood} uid={uid} pid={`${uid}g`} />}
       <g clipPath={partial ? `url(#${clipId})` : undefined}>
-        <Figure character={character} pal={c} level={lv} mood={mood} uid={uid} pid={`${uid}c`} />
+        <Figure character={ART[character]} pal={c} level={lv} mood={mood} uid={uid} pid={`${uid}c`} />
       </g>
     </svg>
   )
