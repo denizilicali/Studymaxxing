@@ -5,7 +5,9 @@ import SummaryModal from './components/SummaryModal'
 import ResultModal from './components/ResultModal'
 import { useStudy } from './lib/useStudy'
 import type { FinishResult } from './lib/useStudy'
-import { dayKey, formatHMS, formatShort } from './lib/time'
+import Onboarding from './components/Onboarding'
+import { dayKey, formatGoal, formatHMS, formatShort, splitByDay } from './lib/time'
+import { CHARACTERS } from './lib/types'
 import type { Mood } from './lib/types'
 
 const primaryBtn =
@@ -26,6 +28,7 @@ export default function App() {
   useEffect(() => () => window.clearTimeout(happyTimer.current), [])
 
   const status = s.active?.status ?? 'idle'
+  const character = CHARACTERS.find((c) => c.id === s.prefs.character && s.growth.level >= c.unlockLevel)?.id ?? 'cat'
   const mood: Mood = happy ? 'happy' : status === 'running' ? 'studying' : status === 'paused' ? 'paused' : 'idle'
 
   const onFinish = () => {
@@ -41,8 +44,22 @@ export default function App() {
   }
 
   const { growth } = s
-  const today = s.byDay[dayKey(s.now)] ?? 0
+  const todayKey = dayKey(s.now)
+  const liveSegments = s.active
+    ? [...s.active.segments, ...(s.active.runStartedAt != null ? [[s.active.runStartedAt, s.now] as [number, number]] : [])]
+    : []
+  // Today's total includes the session in progress so the character fills as you study.
+  const today = (s.byDay[todayKey] ?? 0) + (splitByDay(liveSegments)[todayKey] ?? 0)
+  const goalMs = s.prefs.goalMin * 60_000
+  const goalFill = Math.min(1, today / goalMs)
+  const goalMet = today >= goalMs
   const pct = Math.round(growth.fraction * 100)
+
+  if (!s.prefs.onboarded) {
+    return (
+      <Onboarding prefs={s.prefs} level={growth.level} onChange={s.setPrefs} onDone={() => s.setPrefs({ onboarded: true })} />
+    )
+  }
 
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center px-5 pb-8 pt-6">
@@ -50,12 +67,13 @@ export default function App() {
 
       <div className="mt-2 flex w-full flex-1 flex-col items-center justify-center">
         <Character
-          character={s.prefs.character}
+          character={character}
+          fill={goalFill}
           color={s.prefs.color}
           level={growth.level}
           mood={mood}
           growKey={growKey}
-          title={`Your ${s.prefs.character}, growth level ${growth.level}`}
+          title={`Your ${character}, ${Math.round(goalFill * 100)}% of today's goal, growth level ${growth.level}`}
           className="h-[min(46dvh,22rem)] w-full max-w-[22rem]"
         />
 
@@ -96,22 +114,35 @@ export default function App() {
 
       <section aria-label="Progress" className="mt-4 w-full rounded-3xl bg-white p-4 shadow-soft">
         <div className="flex items-baseline justify-between text-sm">
-          <span>Today <strong className="ml-1 text-base font-extrabold">{formatShort(today)}</strong></span>
-          <span className="font-extrabold">Level {growth.level}</span>
+          <span>Today <strong className="ml-1 text-base font-extrabold">{formatShort(today)}</strong> <span className="text-ink/70">of {formatGoal(s.prefs.goalMin)}</span></span>
+          <span className="font-extrabold">{goalMet ? '\u2713 Goal reached' : `${Math.round(goalFill * 100)}%`}</span>
         </div>
         <div
-          className="mt-3 h-3 overflow-hidden rounded-full bg-accent-soft"
+          className="mt-2 h-3 overflow-hidden rounded-full bg-accent-soft"
           role="progressbar"
-          aria-label="Progress to next level"
+          aria-label="Today's goal"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(goalFill * 100)}
+        >
+          <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${goalFill * 100}%` }} />
+        </div>
+        <div className="mt-4 flex items-baseline justify-between text-sm">
+          <span className="font-extrabold">Level {growth.level}</span>
+          <span className="text-xs text-ink/70">
+            {growth.maxed ? 'Fully grown' : `${formatShort(growth.remainingMs, true)} to Level ${growth.level + 1}`}
+          </span>
+        </div>
+        <div
+          className="mt-2 h-2 overflow-hidden rounded-full bg-accent-soft"
+          role="progressbar"
+          aria-label="Growth progress to next level"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
         >
-          <div className="h-full rounded-full bg-accent transition-[width] duration-700" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-accent/60 transition-[width] duration-700" style={{ width: `${pct}%` }} />
         </div>
-        <p className="mt-2 text-xs text-ink/70">
-          {growth.maxed ? 'Fully grown' : `${formatShort(growth.remainingMs, true)} to Level ${growth.level + 1}`}
-        </p>
       </section>
 
       <div className="mt-4 flex w-full gap-3">

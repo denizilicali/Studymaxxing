@@ -63,3 +63,8 @@ export function lastDays(n: number, now: number): { key: string; date: Date }[] 
   }
   return out
 }
+
+/** Goal label from minutes: 30 -> "30m", 120 -> "2h". */
+export function formatGoal(min: number): string {
+  return min % 60 === 0 ? `${min / 60}h` : min > 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`
+}

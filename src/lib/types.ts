@@ -25,17 +25,24 @@ export interface ActiveTimer {
 export interface Prefs {
   character: CharacterId
   color: ColorId
+  /** Daily study goal in minutes. */
+  goalMin: number
+  onboarded: boolean
 }
+
+export const GOAL_OPTIONS = [30, 60, 120, 180, 240]
+export const DEFAULT_GOAL_MIN = 120
 
 export type Mood = 'idle' | 'studying' | 'paused' | 'happy'
 
-export const CHARACTERS: { id: CharacterId; name: string }[] = [
-  { id: 'cat', name: 'Cat' },
-  { id: 'bunny', name: 'Bunny' },
-  { id: 'bear', name: 'Bear' },
-  { id: 'frog', name: 'Frog' },
-  { id: 'penguin', name: 'Penguin' },
-  { id: 'duck', name: 'Duck' },
+/** Characters are unlocked as the brain grows (unlockLevel = growth level needed). */
+export const CHARACTERS: { id: CharacterId; name: string; unlockLevel: number }[] = [
+  { id: 'cat', name: 'Cat', unlockLevel: 1 },
+  { id: 'bunny', name: 'Bunny', unlockLevel: 1 },
+  { id: 'bear', name: 'Bear', unlockLevel: 1 },
+  { id: 'frog', name: 'Frog', unlockLevel: 2 },
+  { id: 'penguin', name: 'Penguin', unlockLevel: 3 },
+  { id: 'duck', name: 'Duck', unlockLevel: 4 },
 ]
 
 export const COLORS: { id: ColorId; name: string; fill: string; deep: string }[] = [

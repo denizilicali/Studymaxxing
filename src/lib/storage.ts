@@ -1,4 +1,4 @@
-import { CHARACTERS, COLORS } from './types'
+import { CHARACTERS, COLORS, DEFAULT_GOAL_MIN } from './types'
 import type { ActiveTimer, Prefs, Segment, Session } from './types'
 
 const K = {
@@ -79,6 +79,8 @@ export function loadPrefs(): Prefs {
   return {
     character: CHARACTERS.find((c) => c.id === o.character)?.id ?? 'cat',
     color: COLORS.find((c) => c.id === o.color)?.id ?? 'lavender',
+    goalMin: num(o.goalMin) && o.goalMin >= 5 && o.goalMin <= 720 ? Math.round(o.goalMin) : DEFAULT_GOAL_MIN,
+    onboarded: o.onboarded === true,
   }
 }
 export const savePrefs = (p: Prefs) => write(K.prefs, p)

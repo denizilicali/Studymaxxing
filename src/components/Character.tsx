@@ -12,6 +12,8 @@ interface Props {
   className?: string
   /** Decorative previews hide themselves from assistive tech. */
   title?: string
+  /** 0..1: how much of the character is filled with color (daily goal). Omit for fully colored. */
+  fill?: number
 }
 
 const HEAD_SCALE = [1, 1.1, 1.2, 1.3, 1.4]
@@ -135,39 +137,21 @@ function Brain({ glowing, uid }: { glowing: boolean; uid: string }) {
   )
 }
 
-export default function Character({ character, color, level, mood = 'idle', growKey = 0, className = '', title }: Props) {
-  const uid = useId().replace(/:/g, '')
-  const c = COLORS.find((x) => x.id === color) ?? COLORS[0]
+interface FigureProps {
+  character: CharacterId
+  pal: { fill: string; deep: string }
+  level: number
+  mood: Mood
+  uid: string
+}
+
+function Figure({ character, pal: c, level, mood, uid }: FigureProps) {
   const lv = Math.min(5, Math.max(1, level))
   const hs = HEAD_SCALE[lv - 1]
   const cs = CRANIUM_SCALE[lv - 1]
   const ear = c.deep
-
-  const motion = mood === 'happy' ? 'anim-bounce' : ''
   return (
-    <svg
-      key={growKey}
-      viewBox="0 0 320 340"
-      className={`${motion} ${growKey ? 'anim-grow' : ''} ${className}`}
-      role={title ? 'img' : 'presentation'}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-    >
-      <defs>
-        <radialGradient id={`glow-${uid}`}>
-          <stop offset="0%" stopColor="#FFE3EE" stopOpacity="1" />
-          <stop offset="100%" stopColor="#FFB3CC" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`dome-${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0.75" />
-          <stop offset="100%" stopColor="#CFE8FF" stopOpacity="0.3" />
-        </linearGradient>
-      </defs>
-
-      {/* ground shadow */}
-      <ellipse cx="160" cy="330" rx="74" ry="7" fill="#4A3F55" opacity="0.08" />
-
-      <g className={mood === 'idle' ? 'anim-breathe' : undefined}>
+    <g className={mood === 'idle' ? 'anim-breathe' : undefined}>
         {/* tails */}
         {character === 'cat' && (
           <path d="M200 304 Q246 304 240 262" stroke={c.fill} strokeWidth="14" strokeLinecap="round" fill="none" />
@@ -293,6 +277,48 @@ export default function Character({ character, color, level, mood = 'idle', grow
           {lv >= 2 && <Sparkle x={222} y={120} s={lv >= 5 ? 1.1 : 0.8} />}
           {lv >= 5 && <Sparkle x={98} y={110} s={0.8} delay={1.1} />}
         </g>
+      </g>
+  )
+}
+
+const GRAY = { fill: '#E7E4EC', deep: '#D5D1DD' }
+
+export default function Character({ character, color, level, mood = 'idle', growKey = 0, className = '', title, fill }: Props) {
+  const uid = useId().replace(/:/g, '')
+  const clipId = `clip-${uid}`
+  const c = COLORS.find((x) => x.id === color) ?? COLORS[0]
+  const lv = Math.min(5, Math.max(1, level))
+  const motion = mood === 'happy' ? 'anim-bounce' : ''
+  const fillTop = 263 - 152 * HEAD_SCALE[lv - 1] * CRANIUM_SCALE[lv - 1] ** 0.5 - 10
+  const partial = fill !== undefined && fill < 1
+  const f = Math.min(1, Math.max(0, fill ?? 1))
+  return (
+    <svg
+      key={growKey}
+      viewBox="0 0 320 340"
+      className={`${motion} ${growKey ? 'anim-grow' : ''} ${className}`}
+      role={title ? 'img' : 'presentation'}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+    >
+      <defs>
+        <radialGradient id={`glow-${uid}`}>
+          <stop offset="0%" stopColor="#FFE3EE" stopOpacity="1" />
+          <stop offset="100%" stopColor="#FFB3CC" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`dome-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.75" />
+          <stop offset="100%" stopColor="#CFE8FF" stopOpacity="0.3" />
+        </linearGradient>
+        <clipPath id={clipId}>
+          <rect x="0" y="0" width="320" height="340" style={{ transform: `translateY(${fillTop + (1 - f) * (325 - fillTop)}px)`, transition: 'transform 1s ease-out' }} />
+        </clipPath>
+      </defs>
+
+      <ellipse cx="160" cy="330" rx="74" ry="7" fill="#4A3F55" opacity="0.08" />
+      {partial && <Figure character={character} pal={GRAY} level={lv} mood={mood} uid={uid} />}
+      <g clipPath={partial ? `url(#${clipId})` : undefined}>
+        <Figure character={character} pal={c} level={lv} mood={mood} uid={uid} />
       </g>
     </svg>
   )
