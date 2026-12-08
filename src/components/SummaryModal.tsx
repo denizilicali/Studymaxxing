@@ -24,11 +24,11 @@ export default function SummaryModal({ sessions, byDay, totalMs, now, onClose }:
       <div className="grid grid-cols-2 gap-3">
         <div className="card p-4">
           <p className="eyebrow">Total</p>
-          <p className="text-2xl font-extrabold">{formatShort(totalMs)}</p>
+          <p className="text-2xl font-bold">{formatShort(totalMs)}</p>
         </div>
         <div className="card p-4">
           <p className="eyebrow">Today</p>
-          <p className="text-2xl font-extrabold">{formatShort(byDay[todayKey] ?? 0)}</p>
+          <p className="text-2xl font-bold">{formatShort(byDay[todayKey] ?? 0)}</p>
         </div>
       </div>
 
@@ -45,7 +45,7 @@ export default function SummaryModal({ sessions, byDay, totalMs, now, onClose }:
                 style={{ height: `${Math.max(ms > 0 ? 6 : 2, (ms / max) * 70)}%`, minHeight: 2 }}
                 aria-hidden="true"
               />
-              <span className={`text-[11px] leading-none ${isToday ? 'font-extrabold' : 'text-ink/70'}`}>
+              <span className={`text-[11px] leading-none ${isToday ? 'font-bold' : 'text-ink/70'}`}>
                 {isToday ? 'Today' : d.date.toLocaleDateString('en-US', { weekday: 'short' })}
               </span>
             </li>
@@ -61,7 +61,7 @@ export default function SummaryModal({ sessions, byDay, totalMs, now, onClose }:
           {recent.map((s) => (
             <li key={s.id} className="flex items-center justify-between py-3 text-sm">
               <span>{fmtDate(s.start)}</span>
-              <span className="font-extrabold">{formatShort(s.durationMs)}</span>
+              <span className="font-bold">{formatShort(s.durationMs)}</span>
             </li>
           ))}
         </ul>

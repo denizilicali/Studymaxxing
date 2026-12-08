@@ -5,11 +5,13 @@ interface Props {
   title: string
   onClose: () => void
   children: ReactNode
+  /** Pinned below the scrollable body. */
+  footer?: ReactNode
 }
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
-export default function Modal({ title, onClose, children }: Props) {
+export default function Modal({ title, onClose, children, footer }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const closeRef = useRef(onClose)
@@ -50,7 +52,7 @@ export default function Modal({ title, onClose, children }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/35 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40 sm:items-center sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -59,20 +61,23 @@ export default function Modal({ title, onClose, children }: Props) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-cream p-6 shadow-lift outline-none ring-1 ring-white/70 sm:rounded-[2rem]"
+        className="flex max-h-[94dvh] w-full max-w-md flex-col rounded-t-3xl bg-ivory outline-none sm:max-h-[90dvh] sm:rounded-3xl"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-xl font-extrabold">{title}</h2>
+        <div className="flex items-center justify-between px-5 pb-2 pt-4">
+          <h2 id={titleId} className="text-lg font-bold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex btn-soft h-11 w-11 text-2xl leading-none"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-ink/70 hover:bg-accent-soft"
           >
-            <span aria-hidden="true">×</span>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
-        {children}
+        <div className="flex-1 overflow-y-auto px-5 pb-5 pt-2">{children}</div>
+        {footer && <div className="border-t border-line px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">{footer}</div>}
       </div>
     </div>
   )

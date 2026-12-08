@@ -6,6 +6,7 @@ import ResultModal from './components/ResultModal'
 import { useStudy } from './lib/useStudy'
 import type { FinishResult } from './lib/useStudy'
 import Onboarding from './components/Onboarding'
+import GoalModal from './components/GoalModal'
 import { dayKey, formatGoal, formatHMS, formatShort, splitByDay } from './lib/time'
 import { CHARACTERS, COLORS } from './lib/types'
 import type { Mood } from './lib/types'
@@ -16,7 +17,7 @@ const ghostBtn = 'btn-ghost h-16 min-w-[9rem] flex-1 px-6 text-lg'
 
 export default function App() {
   const s = useStudy()
-  const [modal, setModal] = useState<'customize' | 'summary' | null>(null)
+  const [modal, setModal] = useState<'customize' | 'summary' | 'goal' | null>(null)
   const [result, setResult] = useState<FinishResult | null>(null)
   const [happy, setHappy] = useState(false)
   const [growKey, setGrowKey] = useState(0)
@@ -62,20 +63,27 @@ export default function App() {
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center px-5 pb-8 pt-6">
       <header className="flex w-full items-center justify-between">
-        <h1 className="eyebrow !text-accent-dark">Studymaxxing</h1>
-        <span className="card px-3 py-1 text-xs font-extrabold text-accent-dark">Level {growth.level}</span>
+        <h1 className="text-base font-bold tracking-tight text-accent-dark">Studymaxxing</h1>
+        <button
+          type="button"
+          onClick={() => setModal('goal')}
+          aria-label={`Daily goal ${formatGoal(s.prefs.goalMin)}. Change goal`}
+          className="btn-soft h-10 gap-1.5 px-3 text-sm"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" fill="currentColor" />
+          </svg>
+          Goal {formatGoal(s.prefs.goalMin)}
+        </button>
       </header>
 
       <div className="mt-2 flex w-full flex-1 flex-col items-center justify-center">
         <div className="relative flex w-full max-w-[22rem] items-center justify-center">
           <div
             aria-hidden="true"
-            className="absolute left-1/2 top-[54%] aspect-square w-[88%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{
-              background: `radial-gradient(circle at 50% 45%, ${stageColor}99 0%, ${stageColor}40 48%, transparent 72%)`,
-            }}
+            className="absolute left-1/2 top-[54%] aspect-square w-[84%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{ backgroundColor: `${stageColor}38` }}
           />
-          <div aria-hidden="true" className="absolute left-1/2 top-[54%] aspect-square w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70" />
         <Character
           character={character}
           fill={goalFill}
@@ -90,13 +98,13 @@ export default function App() {
         </div>
 
         <p
-          className="mt-3 text-[3.5rem] font-extrabold leading-none tabular-nums tracking-tight text-ink"
+          className="mt-3 text-[3.5rem] font-semibold leading-none tabular-nums tracking-tight text-ink"
           role="timer"
           aria-label={`Study timer ${formatHMS(s.elapsedMs)}`}
         >
           {formatHMS(s.elapsedMs)}
         </p>
-        <p className="eyebrow mt-3 h-4" aria-live="polite">
+        <p className="mt-3 h-5 text-sm font-semibold text-ink/60" aria-live="polite">
           {status === 'idle' ? 'Ready when you are' : status === 'running' ? 'Studying…' : 'Paused'}
         </p>
 
@@ -126,8 +134,8 @@ export default function App() {
 
       <section aria-label="Progress" className="card mt-4 w-full p-5">
         <div className="flex items-baseline justify-between text-sm">
-          <span>Today <strong className="ml-1 text-base font-extrabold">{formatShort(today)}</strong> <span className="text-ink/70">of {formatGoal(s.prefs.goalMin)}</span></span>
-          <span className="font-extrabold">{goalMet ? '\u2713 Goal reached' : `${Math.round(goalFill * 100)}%`}</span>
+          <span>Today <strong className="ml-1 text-base font-bold">{formatShort(today)}</strong> <span className="text-ink/70">of {formatGoal(s.prefs.goalMin)}</span></span>
+          <span className="font-bold">{goalMet ? '\u2713 Goal reached' : `${Math.round(goalFill * 100)}%`}</span>
         </div>
         <div
           className="mt-3 h-3 overflow-hidden rounded-full bg-accent-soft"
@@ -140,7 +148,7 @@ export default function App() {
           <div className="bar-fill h-full rounded-full transition-[width] duration-700" style={{ width: `${goalFill * 100}%` }} />
         </div>
         <div className="mt-4 flex items-baseline justify-between text-sm">
-          <span className="font-extrabold">Level {growth.level}</span>
+          <span className="font-bold">Level {growth.level}</span>
           <span className="text-xs text-ink/70">
             {growth.maxed ? 'Fully grown' : `${formatShort(growth.remainingMs, true)} to Level ${growth.level + 1}`}
           </span>
@@ -168,6 +176,7 @@ export default function App() {
       {modal === 'summary' && (
         <SummaryModal sessions={s.sessions} byDay={s.byDay} totalMs={s.totalMs} now={s.now} onClose={() => setModal(null)} />
       )}
+      {modal === 'goal' && <GoalModal prefs={s.prefs} onChange={s.setPrefs} onClose={() => setModal(null)} />}
       {result && <ResultModal result={result} onClose={() => setResult(null)} />}
     </main>
   )

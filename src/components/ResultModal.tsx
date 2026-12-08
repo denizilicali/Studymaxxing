@@ -18,7 +18,7 @@ export default function ResultModal({ result, onClose }: { result: FinishResult;
     <Modal title="Nice work!" onClose={onClose}>
       <div role="status" className="space-y-3 text-center">
         {result.recorded && (
-          <p className="text-4xl font-extrabold text-accent-dark">{formatShort(result.durationMs)}</p>
+          <p className="text-4xl font-bold text-accent-dark">{formatShort(result.durationMs)}</p>
         )}
         {result.recorded && <p className="text-sm text-ink/70">studied this session</p>}
         <p className="card p-4 text-base font-bold">{growth}</p>

@@ -18,7 +18,13 @@ interface Props {
 
 const HEAD_SCALE = [1, 1.1, 1.2, 1.3, 1.4]
 const CRANIUM_SCALE = [1, 1.06, 1.12, 1.18, 1.25]
-const INK = '#4A3F55'
+const INK = '#3A2E48'
+
+function mix(a: string, b: string, k: number): string {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+  const [x, y] = [p(a), p(b)]
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('')
+}
 
 function Sparkle({ x, y, s = 1, delay = 0 }: { x: number; y: number; s?: number; delay?: number }) {
   return (
@@ -63,7 +69,8 @@ function Face({ mood, level, character }: { mood: Mood; level: number; character
           {[lx, rx].map((cx) => (
             <g key={cx}>
               <circle cx={cx} cy={ey} r={mood === 'studying' ? 4.5 : 5.5} fill={INK} />
-              <circle cx={cx + 1.8} cy={ey - 1.8} r="1.4" fill="#fff" />
+              <circle cx={cx + 1.8} cy={ey - 1.9} r="1.5" fill="#fff" />
+              <circle cx={cx - 1.5} cy={ey + 2} r="0.8" fill="#fff" opacity="0.7" />
             </g>
           ))}
         </g>
@@ -125,7 +132,8 @@ function Brain({ glowing, uid }: { glowing: boolean; uid: string }) {
         <circle cx="-9" cy="2" r="13" />
         <circle cx="9" cy="2" r="13" />
       </g>
-      <g stroke="#F07DA4" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.85">
+      <ellipse cx="0" cy="16" rx="19" ry="6" fill="#F58FB2" opacity="0.4" />
+      <g stroke="#F07DA4" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.85">
         <path d="M0 -14 Q-4 -4 1 3 Q5 9 0 16" />
         <path d="M-17 -2 Q-11 -5 -8 2" />
         <path d="M17 -2 Q11 -5 8 2" />
@@ -143,25 +151,34 @@ interface FigureProps {
   level: number
   mood: Mood
   uid: string
+  pid: string
 }
 
-function Figure({ character, pal: c, level, mood, uid }: FigureProps) {
+function Figure({ character, pal: c, level, mood, uid, pid }: FigureProps) {
   const lv = Math.min(5, Math.max(1, level))
   const hs = HEAD_SCALE[lv - 1]
   const cs = CRANIUM_SCALE[lv - 1]
   const ear = c.deep
+  const bodyFill = `url(#body-${pid})`
   return (
     <g className={mood === 'idle' ? 'anim-breathe' : undefined}>
+      <defs>
+        <radialGradient id={`body-${pid}`} cx="36%" cy="28%" r="85%">
+          <stop offset="0%" stopColor={mix(c.fill, '#ffffff', 0.4)} />
+          <stop offset="55%" stopColor={c.fill} />
+          <stop offset="100%" stopColor={mix(c.fill, c.deep, 0.75)} />
+        </radialGradient>
+      </defs>
         {/* tails */}
         {character === 'cat' && (
-          <path d="M200 304 Q246 304 240 262" stroke={c.fill} strokeWidth="14" strokeLinecap="round" fill="none" />
+          <path d="M200 304 Q246 304 240 262" stroke={bodyFill} strokeWidth="14" strokeLinecap="round" fill="none" />
         )}
         {character === 'bunny' && <circle cx="206" cy="308" r="13" fill="#fff" />}
         {character === 'bear' && <circle cx="203" cy="306" r="9" fill={c.deep} />}
-        {character === 'duck' && <path d="M200 300 Q232 292 238 280 Q226 308 204 314Z" fill={c.fill} />}
+        {character === 'duck' && <path d="M200 300 Q232 292 238 280 Q226 308 204 314Z" fill={bodyFill} />}
 
         {/* tiny body, arms, feet */}
-        <ellipse cx="160" cy="292" rx="44" ry="28" fill={c.fill} />
+        <ellipse cx="160" cy="292" rx="44" ry="28" fill={bodyFill} />
         {character === 'penguin' && <ellipse cx="160" cy="296" rx="28" ry="22" fill="#fff" opacity="0.9" />}
         {character === 'penguin' || character === 'duck' ? (
           <>
@@ -170,8 +187,8 @@ function Figure({ character, pal: c, level, mood, uid }: FigureProps) {
           </>
         ) : (
           <>
-            <ellipse cx="116" cy="290" rx="11" ry="9" fill={c.fill} transform="rotate(25 116 290)" />
-            <ellipse cx="204" cy="290" rx="11" ry="9" fill={c.fill} transform="rotate(-25 204 290)" />
+            <ellipse cx="116" cy="290" rx="11" ry="9" fill={bodyFill} transform="rotate(25 116 290)" />
+            <ellipse cx="204" cy="290" rx="11" ry="9" fill={bodyFill} transform="rotate(-25 204 290)" />
           </>
         )}
         {character === 'frog' && <ellipse cx="160" cy="298" rx="30" ry="20" fill="#fff" opacity="0.4" />}
@@ -192,30 +209,30 @@ function Figure({ character, pal: c, level, mood, uid }: FigureProps) {
           {/* ears and other parts behind the head */}
           {character === 'cat' && (
             <g>
-              <path d="M110 180 Q96 140 104 128 Q112 122 146 152 Z" fill={c.fill} stroke={c.fill} strokeWidth="8" strokeLinejoin="round" />
-              <path d="M210 180 Q224 140 216 128 Q208 122 174 152 Z" fill={c.fill} stroke={c.fill} strokeWidth="8" strokeLinejoin="round" />
+              <path d="M110 180 Q96 140 104 128 Q112 122 146 152 Z" fill={bodyFill} stroke={bodyFill} strokeWidth="8" strokeLinejoin="round" />
+              <path d="M210 180 Q224 140 216 128 Q208 122 174 152 Z" fill={bodyFill} stroke={bodyFill} strokeWidth="8" strokeLinejoin="round" />
               <path d="M113 160 Q108 140 111 136 Q116 134 131 150 Z" fill="#FFB3CC" />
               <path d="M207 160 Q212 140 209 136 Q204 134 189 150 Z" fill="#FFB3CC" />
             </g>
           )}
           {character === 'bunny' && (
             <g>
-              <ellipse cx="98" cy="212" rx="17" ry="40" fill={c.fill} transform="rotate(14 98 212)" />
-              <ellipse cx="222" cy="212" rx="17" ry="40" fill={c.fill} transform="rotate(-14 222 212)" />
+              <ellipse cx="98" cy="212" rx="17" ry="40" fill={bodyFill} transform="rotate(14 98 212)" />
+              <ellipse cx="222" cy="212" rx="17" ry="40" fill={bodyFill} transform="rotate(-14 222 212)" />
               <ellipse cx="99" cy="216" rx="8" ry="28" fill="#FFB3CC" transform="rotate(14 99 216)" />
               <ellipse cx="221" cy="216" rx="8" ry="28" fill="#FFB3CC" transform="rotate(-14 221 216)" />
             </g>
           )}
           {character === 'bear' && (
             <g>
-              <circle cx="108" cy="166" r="20" fill={c.fill} />
-              <circle cx="212" cy="166" r="20" fill={c.fill} />
+              <circle cx="108" cy="166" r="20" fill={bodyFill} />
+              <circle cx="212" cy="166" r="20" fill={bodyFill} />
               <circle cx="108" cy="168" r="10" fill={c.deep} />
               <circle cx="212" cy="168" r="10" fill={c.deep} />
             </g>
           )}
           {character === 'frog' && (
-            <g fill={c.fill}>
+            <g fill={bodyFill}>
               <circle cx="108" cy="172" r="19" />
               <circle cx="212" cy="172" r="19" />
             </g>
@@ -223,13 +240,13 @@ function Figure({ character, pal: c, level, mood, uid }: FigureProps) {
 
           {/* head shape */}
           {character === 'frog' ? (
-            <ellipse cx="160" cy="212" rx="70" ry="51" fill={c.fill} />
+            <ellipse cx="160" cy="212" rx="70" ry="51" fill={bodyFill} />
           ) : character === 'penguin' ? (
-            <path d="M160 147 C204 147 222 178 220 212 C218 246 196 263 160 263 C124 263 102 246 100 212 C98 178 116 147 160 147Z" fill={c.fill} />
+            <path d="M160 147 C204 147 222 178 220 212 C218 246 196 263 160 263 C124 263 102 246 100 212 C98 178 116 147 160 147Z" fill={bodyFill} />
           ) : character === 'duck' ? (
-            <ellipse cx="160" cy="208" rx="60" ry="55" fill={c.fill} />
+            <ellipse cx="160" cy="208" rx="60" ry="55" fill={bodyFill} />
           ) : (
-            <ellipse cx="160" cy="206" rx={character === 'bear' ? 60 : 62} ry="57" fill={c.fill} />
+            <ellipse cx="160" cy="206" rx={character === 'bear' ? 60 : 62} ry="57" fill={bodyFill} />
           )}
           <ellipse cx="132" cy="176" rx="16" ry="8" fill="#fff" opacity="0.35" transform="rotate(-30 132 176)" />
 
@@ -315,10 +332,10 @@ export default function Character({ character, color, level, mood = 'idle', grow
         </clipPath>
       </defs>
 
-      <ellipse cx="160" cy="330" rx="74" ry="7" fill="#4A3F55" opacity="0.08" />
-      {partial && <Figure character={character} pal={GRAY} level={lv} mood={mood} uid={uid} />}
+      <ellipse cx="160" cy="329" rx="70" ry="8" fill="#2E2438" opacity="0.1" />
+      {partial && <Figure character={character} pal={GRAY} level={lv} mood={mood} uid={uid} pid={`${uid}g`} />}
       <g clipPath={partial ? `url(#${clipId})` : undefined}>
-        <Figure character={character} pal={c} level={lv} mood={mood} uid={uid} />
+        <Figure character={character} pal={c} level={lv} mood={mood} uid={uid} pid={`${uid}c`} />
       </g>
     </svg>
   )
