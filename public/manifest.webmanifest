@@ -1,0 +1,11 @@
+{
+  "name": "Studymaxxing",
+  "short_name": "Studymaxxing",
+  "description": "A cute study timer where your buddy's brain grows as you study.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF8F2",
+  "theme_color": "#FBF8F2",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
