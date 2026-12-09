@@ -11,11 +11,14 @@
     "check": "tsc --noEmit && vitest run && vite build",
     "android:sync": "npm run build && cap sync android",
     "android:open": "npm run android:sync && cap open android",
-    "assets": "capacitor-assets generate --android"
+    "assets": "capacitor-assets generate --android --ios",
+    "ios:sync": "npm run build && cap sync ios",
+    "ios:open": "npm run ios:sync && cap open ios"
   },
   "dependencies": {
-    "@capacitor/android": "^9.1.1",
-    "@capacitor/core": "^9.1.1",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@fontsource/manrope": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

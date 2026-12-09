@@ -15,7 +15,7 @@ const cta = 'btn-primary h-14 w-full text-base'
 export default function Onboarding({ prefs, level, onChange, onDone }: Props) {
   const [step, setStep] = useState(0)
   return (
-    <main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-5 pb-8 pt-8">
+    <main className="mx-auto flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-md flex-col px-5 pb-8 pt-8">
       <p className="text-center text-base font-bold text-accent-dark">Studymaxxing</p>
       <p className="mt-1 text-center text-xs text-ink/70">Step {step + 1} of 2</p>
 

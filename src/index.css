@@ -4,7 +4,8 @@
 
 body {
   @apply bg-ivory text-ink font-sans antialiased;
-  min-height: 100dvh;
+  /* keep content clear of the notch / Dynamic Island and home indicator in the native iOS app */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 button { @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ivory; }

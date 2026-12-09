@@ -26,6 +26,7 @@ interface Figure {
   head: THREE.Group
   body: THREE.Group
   eyesOpen: THREE.Group
+  eyeGroups: THREE.Group[]
   setMood: (m: Mood) => void
   brainMat: THREE.MeshPhysicalMaterial
   materials: THREE.Material[]
@@ -191,7 +192,7 @@ function makeFigure(character: Props['character'], pal: Pal, level: number, plan
   }
   if (dog) {
     for (const sx of [-1, 1]) ell(head, deepM, [0.25, 0.58, 0.18], [sx * 1.0, 0.7, -0.04], [0, 0, sx * 0.22])
-    ell(head, deepM, [0.2, 0.26, 0.08], [0.42, cy + 0.02, 0.84], [0, 0, 0.2])
+    ell(head, deepM, [0.2, 0.26, 0.08], [0.42, cy + 0.02, 0.78], [0, 0, 0.2])
   }
   if (fox) {
     for (const sx of [-1, 1]) {
@@ -232,6 +233,7 @@ function makeFigure(character: Props['character'], pal: Pal, level: number, plan
   const eyesOpen = new THREE.Group()
   const eyesPaused = new THREE.Group()
   const eyesHappy = new THREE.Group()
+  const eyeGroups: THREE.Group[] = []
   const brows = new THREE.Group()
   face.add(eyesOpen, eyesPaused, eyesHappy, brows)
   for (const sx of [-1, 1]) {
@@ -249,6 +251,7 @@ function makeFigure(character: Props['character'], pal: Pal, level: number, plan
       ell(g, shineM, [0.013, 0.013, 0.01], [-0.02, -0.03, 0.04])
     }
     eyesOpen.add(g)
+    eyeGroups.push(g)
     if (!alien) {
       const closed = new THREE.Mesh(torusGeo(0.08, 0.018, Math.PI), eyeDark)
       closed.position.set(sx * ex, ey + 0.02, ez)
@@ -426,7 +429,7 @@ function makeFigure(character: Props['character'], pal: Pal, level: number, plan
     ? { idle: 1, studying: 0.8, paused: 0.12, happy: 0.55 }
     : { idle: 1, studying: 0.85, paused: 1, happy: 1 }
 
-  return { root, head, body, eyesOpen, setMood, brainMat, materials, sparkles, topY, squash }
+  return { root, head, body, eyesOpen, eyeGroups, setMood, brainMat, materials, sparkles, topY, squash }
 }
 
 function mixHex(a: string, b: string, k: number): string {
@@ -593,7 +596,8 @@ export default function Character3D({ character, color, level, mood = 'idle', gr
         fig.root.scale.setScalar(pulse)
         // blink
         const phase = t % 4.2
-        fig.eyesOpen.scale.y = L.mood === 'idle' && phase > 4.05 ? 0.12 : fig.squash[L.mood]
+        const eyeY = L.mood === 'idle' && phase > 4.05 ? 0.12 : fig.squash[L.mood]
+        for (const g of fig.eyeGroups) g.scale.y = eyeY
         for (const [i, s] of fig.sparkles.entries()) {
           s.rotation.y = t * 1.5 + i
           const k = 1 + Math.sin(t * 2.4 + i * 1.7) * 0.18

@@ -61,7 +61,7 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col items-center px-5 pb-8 pt-6">
+    <main className="mx-auto flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full max-w-md flex-col items-center px-5 pb-8 pt-6">
       <header className="flex w-full items-center justify-between">
         <h1 className="text-base font-bold tracking-tight text-accent-dark">Studymaxxing</h1>
         <button

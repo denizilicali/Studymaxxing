@@ -44,3 +44,13 @@ Store listing text, data-safety answers and a privacy policy (`/privacy.html`) a
 
 - Study time is added to your growth when you press **Finish**. The timer keeps running until you pause or finish.
 - Data lives only in the browser it was created in. Clearing site data resets progress.
+
+## iOS
+
+The iOS project lives in `ios/` (Capacitor, Swift Package Manager, no CocoaPods needed).
+
+```bash
+npm run ios:open   # builds the web app, syncs it into ios/, opens Xcode
+```
+
+In Xcode: select the *App* target → *Signing & Capabilities* → choose your Apple ID as the team, pick your iPhone (or a simulator) and press Run. A free Apple ID is enough to install on your own device (valid for 7 days). Publishing to the App Store needs a paid Apple Developer account.
