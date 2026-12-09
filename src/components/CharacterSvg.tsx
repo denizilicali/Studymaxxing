@@ -10,6 +10,8 @@ export interface Props {
   character: CharacterId
   color: ColorId
   level: number
+  /** Continuous growth 1..5 (level + progress); the 3D character grows smoothly with it. */
+  progress?: number
   mood?: Mood
   /** Re-triggers the level-up growth animation when changed. */
   growKey?: number
@@ -328,7 +330,7 @@ function Figure({ character, pal: c, level, mood, uid, pid }: FigureProps) {
 
 const GRAY = { fill: '#E7E4EC', deep: '#D5D1DD' }
 
-export default function CharacterSvg({ character, color, level, mood = 'idle', growKey = 0, className = '', title, fill }: Props) {
+export default function CharacterSvg({ character, color, level, progress: _progress, mood = 'idle', growKey = 0, className = '', title, fill }: Props) {
   const uid = useId().replace(/:/g, '')
   const clipId = `clip-${uid}`
   const c = COLORS.find((x) => x.id === color) ?? COLORS[0]

@@ -159,10 +159,13 @@ export function useStudy() {
     return out
   }, [sessions])
 
+  // Growth is live: the session in progress counts toward it as you study.
+  const elapsedMs = activeElapsed(active, now)
+  const liveTotalMs = totalMs + elapsedMs
   return {
     sessions, active, prefs, now,
-    elapsedMs: activeElapsed(active, now),
-    totalMs, byDay, growth: getGrowth(totalMs),
+    elapsedMs,
+    totalMs, liveTotalMs, byDay, growth: getGrowth(liveTotalMs),
     start, pause, resume, finish, setPrefs,
   }
 }

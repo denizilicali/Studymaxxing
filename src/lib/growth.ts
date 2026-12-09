@@ -25,3 +25,8 @@ export function getGrowth(totalMs: number): Growth {
 export function levelSpan(level: number): number {
   return level >= MAX_LEVEL ? 0 : LEVEL_STARTS[level] - LEVEL_STARTS[level - 1]
 }
+
+/** Continuous growth value 1..MAX_LEVEL (level + progress within it) for smooth visuals. */
+export function growthValue(g: Growth): number {
+  return g.maxed ? MAX_LEVEL : g.level + g.fraction
+}

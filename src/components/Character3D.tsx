@@ -8,6 +8,20 @@ import type { Props } from './CharacterSvg'
 
 const HEAD_SCALE = [1, 1.1, 1.2, 1.3, 1.4]
 const CRANIUM_SCALE = [1, 1.06, 1.12, 1.18, 1.25]
+/** The brain itself starts small inside its dome and fills it at max growth. */
+const BRAIN_MIN = 0.55
+const BRAIN_MAX = 1.15
+
+const lerpTable = (table: number[], p: number) => {
+  const x = Math.min(table.length, Math.max(1, p)) - 1
+  const i = Math.min(table.length - 2, Math.floor(x))
+  return table[i] + (table[i + 1] - table[i]) * (x - i)
+}
+/** Visual scales for a continuous growth value (1..5). */
+export function growthScales(p: number) {
+  const t = (Math.min(5, Math.max(1, p)) - 1) / 4
+  return { head: lerpTable(HEAD_SCALE, p), cran: lerpTable(CRANIUM_SCALE, p), brain: BRAIN_MIN + (BRAIN_MAX - BRAIN_MIN) * t }
+}
 const GRAY = { fill: '#E4E1EA', deep: '#D2CEDB' }
 const ORANGE = '#FFB347'
 const INK = '#2E2438'
@@ -27,6 +41,8 @@ interface Figure {
   body: THREE.Group
   eyesOpen: THREE.Group
   eyeGroups: THREE.Group[]
+  cran: THREE.Group
+  brain: THREE.Group
   setMood: (m: Mood) => void
   brainMat: THREE.MeshPhysicalMaterial
   materials: THREE.Material[]
@@ -386,6 +402,7 @@ export function makeFigure(character: Props['character'], pal: Pal, level: numbe
   )
   const brain = new THREE.Group()
   brain.position.set(0, 0.3, 0)
+  brain.scale.setScalar(growthScales(lv).brain)
   cran.add(brain)
   const puffs: [number, number, number, number][] = [
     [-0.27, 0.05, 0.02, 0.21], [-0.13, 0.2, 0, 0.23], [0.13, 0.2, 0, 0.23], [0.27, 0.05, 0.02, 0.21],
@@ -429,7 +446,7 @@ export function makeFigure(character: Props['character'], pal: Pal, level: numbe
     ? { idle: 1, studying: 0.8, paused: 0.12, happy: 0.55 }
     : { idle: 1, studying: 0.85, paused: 1, happy: 1 }
 
-  return { root, head, body, eyesOpen, eyeGroups, setMood, brainMat, materials, sparkles, topY, squash }
+  return { root, head, body, eyesOpen, eyeGroups, cran, brain, setMood, brainMat, materials, sparkles, topY, squash }
 }
 
 function mixHex(a: string, b: string, k: number): string {
@@ -452,6 +469,8 @@ function shadowTexture(): THREE.Texture {
 }
 
 interface Live {
+  progress: number
+  level: number
   mood: Mood
   fill: number | undefined
   growKey: number
@@ -464,15 +483,16 @@ interface Ctx {
   planeC: THREE.Plane
   planeG: THREE.Plane
   fillCur: number
+  grow: number
   lastMood: Mood | null
   lastGrow: number
   pulseAt: number
 }
 
-export default function Character3D({ character, color, level, mood = 'idle', growKey = 0, className = '', title, fill, onFail }: Props & { onFail?: () => void }) {
+export default function Character3D({ character, color, level, progress, mood = 'idle', growKey = 0, className = '', title, fill, onFail }: Props & { onFail?: () => void }) {
   const wrapRef = useRef<HTMLDivElement>(null)
-  const live = useRef<Live>({ mood, fill, growKey })
-  live.current = { mood, fill, growKey }
+  const live = useRef<Live>({ progress: progress ?? level, level, mood, fill, growKey })
+  live.current = { progress: progress ?? level, level, mood, fill, growKey }
   const ctx = useRef<Ctx | null>(null)
 
   useEffect(() => {
@@ -527,6 +547,7 @@ export default function Character3D({ character, color, level, mood = 'idle', gr
       planeC: new THREE.Plane(new THREE.Vector3(0, -1, 0), 100),
       planeG: new THREE.Plane(new THREE.Vector3(0, 1, 0), -100),
       fillCur: 100,
+      grow: live.current.progress,
       lastMood: null,
       lastGrow: live.current.growKey,
       pulseAt: -10,
@@ -573,6 +594,18 @@ export default function Character3D({ character, color, level, mood = 'idle', gr
         state.lastGrow = L.growKey
         state.pulseAt = clock.elapsedTime
       }
+
+      // smooth, continuous growth: head, dome and brain scale with progress inside the level
+      state.grow += (L.progress - state.grow) * Math.min(1, dt * 2.5)
+      if (Math.abs(L.progress - state.grow) < 0.0005) state.grow = L.progress
+      const gs = growthScales(state.grow)
+      for (const fig of [c, state.gray]) {
+        if (!fig) continue
+        fig.head.scale.setScalar(gs.head)
+        fig.cran.scale.setScalar(gs.cran)
+        fig.brain.scale.setScalar(gs.brain)
+      }
+      c.topY = 1.15 + gs.head * (1.5 + 0.78 * gs.cran)
 
       // fill level: complementary clip planes so colored and gray never overlap
       const f = L.fill === undefined ? 1 : Math.min(1, Math.max(0, L.fill))

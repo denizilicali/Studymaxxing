@@ -9,6 +9,7 @@ import Onboarding from './components/Onboarding'
 import GoalModal from './components/GoalModal'
 import { dayKey, formatGoal, formatHMS, formatShort, splitByDay } from './lib/time'
 import { CHARACTERS, COLORS } from './lib/types'
+import { growthValue } from './lib/growth'
 import type { Mood } from './lib/types'
 
 const primaryBtn = 'btn-primary h-16 min-w-[9rem] flex-1 px-6 text-lg'
@@ -37,11 +38,16 @@ export default function App() {
       setHappy(true)
       window.clearTimeout(happyTimer.current)
       happyTimer.current = window.setTimeout(() => setHappy(false), 1800)
-      if (r.levelAfter > r.levelBefore) setGrowKey((k) => k + 1)
     }
   }
 
   const { growth } = s
+  // Pulse the character whenever a new growth level is reached (live while studying).
+  const prevLevel = useRef(growth.level)
+  useEffect(() => {
+    if (growth.level > prevLevel.current) setGrowKey((k) => k + 1)
+    prevLevel.current = growth.level
+  }, [growth.level])
   const todayKey = dayKey(s.now)
   const liveSegments = s.active
     ? [...s.active.segments, ...(s.active.runStartedAt != null ? [[s.active.runStartedAt, s.now] as [number, number]] : [])]
@@ -89,6 +95,7 @@ export default function App() {
           fill={goalFill}
           color={s.prefs.color}
           level={growth.level}
+          progress={growthValue(growth)}
           mood={mood}
           growKey={growKey}
           title={`Your ${character}, ${Math.round(goalFill * 100)}% of today's goal, growth level ${growth.level}`}
@@ -127,7 +134,7 @@ export default function App() {
         </div>
         <p className="mt-3 min-h-[2.5rem] text-center text-xs text-ink/70">
           {status === 'idle'
-            ? 'Your study time is added to your growth when you finish.'
+            ? 'Your buddy grows while you study.'
             : 'The timer keeps going until you pause or finish, even if you refresh or leave this tab.'}
         </p>
       </div>
