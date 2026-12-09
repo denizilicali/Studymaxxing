@@ -35,7 +35,7 @@ interface Figure {
   squash: Record<Mood, number>
 }
 
-function makeFigure(character: Props['character'], pal: Pal, level: number, plane: THREE.Plane): Figure {
+export function makeFigure(character: Props['character'], pal: Pal, level: number, plane: THREE.Plane): Figure {
   const lv = Math.min(5, Math.max(1, level))
   const hs = HEAD_SCALE[lv - 1]
   const cs = CRANIUM_SCALE[lv - 1]
