@@ -2,10 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Safe-area insets: iOS provides env(); Capacitor's Android SystemBars injects --safe-area-inset-*. */
+:root {
+  --sat: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --sar: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --sal: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+}
+
 body {
   @apply bg-ivory text-ink font-sans antialiased;
   /* keep content clear of the notch / Dynamic Island and home indicator in the native iOS app */
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: var(--sat) var(--sar) var(--sab) var(--sal);
 }
 
 button { @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ivory; }

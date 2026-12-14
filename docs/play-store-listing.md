@@ -32,10 +32,23 @@ Study time is only a way to see your effort. It does not measure how smart you a
 ## Content rating questionnaire
 No violence, no user-generated content, no ads, no purchases, no location. Expected: Everyone.
 
-## Graphics needed (to create from screenshots)
-- App icon 512×512: `assets/icon-only.png` (export at 512)
-- Feature graphic 1024×500
-- At least 2 phone screenshots (aim for 4–8): main screen, customize sheet, study summary, level-up dialog
+## Graphics (ready in `store/`)
+- App icon 512x512: `store/icon-512.png`
+- Feature graphic 1024x500: `store/feature-graphic-1024x500.png`
+- Phone screenshots (upload all five, in this order): `store/screenshots/01-study.jpg`, `02-customize.jpg`, `03-summary.jpg`, `04-fully-grown.jpg`, `05-level-up.jpg`
+
+## Release checklist
+1. Create an upload keystore once (Android Studio: Build > Generate Signed App Bundle > Create new, or `keytool`). Back it up and its passwords somewhere safe; never commit it.
+2. Create `android/keystore.properties` (git-ignored):
+   ```
+   storeFile=/absolute/path/to/upload-keystore.jks
+   storePassword=...
+   keyAlias=...
+   keyPassword=...
+   ```
+3. Build the bundle: `npm run android:release` (writes `android/app/build/outputs/bundle/release/app-release.aab`).
+4. Play Console: create app, fill the listing from this file, upload the `.aab` to a closed testing track, add testers, complete Data safety + Content rating + Target audience (13+ / not designed for children) + Ads (none).
+5. For every update increase `versionCode` in `android/app/build.gradle`.
 
 ## Account note
 New personal Play Console accounts must run a closed test with at least 12 testers for 14 days before applying for production access.

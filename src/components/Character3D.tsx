@@ -537,8 +537,8 @@ export default function Character3D({ character, color, level, progress, mood = 
     scene.add(shadow)
 
     const camera = new THREE.PerspectiveCamera(30, 320 / 340, 0.1, 50)
-    camera.position.set(0, 3.3, 9.4)
-    camera.lookAt(0, 2.05, 0)
+    camera.position.set(0, 3.7, 11.4)
+    camera.lookAt(0, 2.3, 0)
 
     const state: Ctx = {
       scene,
